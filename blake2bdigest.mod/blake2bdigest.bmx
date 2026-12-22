@@ -58,7 +58,7 @@ Type TBlake2B_512 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 64, "Byte array must be at least 64 bytes."
+		If digest.length < 64 Then IllegalArgumentError "Digest output requires at least 64 bytes."
 		Return bmx_digest_blake2b_512_done(digestPtr, digest)
 	End Method
 
@@ -89,7 +89,7 @@ Type TBlake2B_384 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 48, "Byte array must be at least 48 bytes."
+		If digest.length < 48 Then IllegalArgumentError "Digest output requires at least 48 bytes."
 		Return bmx_digest_blake2b_384_done(digestPtr, digest)
 	End Method
 
@@ -120,7 +120,7 @@ Type TBlake2B_256 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 32, "Byte array must be at least 32 bytes."
+		If digest.length < 32 Then IllegalArgumentError "Digest output requires at least 32 bytes."
 		Return bmx_digest_blake2b_256_done(digestPtr, digest)
 	End Method
 
@@ -151,7 +151,7 @@ Type TBlake2B_160 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 20, "Byte array must be at least 20 bytes."
+		If digest.length < 20 Then IllegalArgumentError "Digest output requires at least 20 bytes."
 		Return bmx_digest_blake2b_160_done(digestPtr, digest)
 	End Method
 

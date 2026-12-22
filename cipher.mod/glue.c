@@ -55,6 +55,10 @@ int bmx_crypto_findCipher(BBString * name) {
 	
 	char * n = bbStringToUTF8String(name);
 	int res = find_cipher(n);
+	/* One descriptor is registered per ID. Preserve the Rijndael alias. */
+	if (res < 0 && strcmp(n, "rijndael") == 0) {
+		res = find_cipher("aes");
+	}
 	bbMemFree(n);
 	return res;
 }

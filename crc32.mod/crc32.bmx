@@ -54,10 +54,15 @@ Type TCRC32 Extends TMessageDigest
 	bbdoc: Calculates the CRC for the given #String, setting the value in @result.
 	End Rem
 	Method Digest(txt:String, result:Int Var)
-		Local buf:Byte Ptr = txt.ToUTF8String()
-		Update(buf, Int(strlen_(buf)))
-		MemFree(buf)
-		Finish(result)
+		Local length:Size_T
+		Local buf:Byte Ptr = txt.ToUTF8String(length)
+		Try
+			If length > 2147483647:Size_T Then IllegalArgumentError "CRC32 input exceeds the supported size."
+			Update(buf, Int(length))
+			Finish(result)
+		Finally
+			MemFree(buf)
+		End Try
 	End Method
 
 	Rem
@@ -69,7 +74,8 @@ Type TCRC32 Extends TMessageDigest
 		Local bytesRead:Long
 		Repeat
 			bytesRead = stream.Read(buf, buf.length)
-			If bytesRead Then
+			If bytesRead < 0 Or bytesRead > buf.length Then Return
+			If bytesRead > 0 Then
 				Update(buf, Int(bytesRead))
 			End If
 		Until bytesRead <= 0
@@ -84,7 +90,7 @@ Type TCRC32 Extends TMessageDigest
 	about: The state is reset, ready to create a new calculation.
 	End Rem
 	Method Finish:Int(result:Byte[]) Override
-		Assert result.length >= 4, "Byte array must be at least 4 bytes."
+		If result.length < 4 Then IllegalArgumentError "Digest output requires at least 4 bytes."
 		bmx_digest_crc32_finish(digestPtr, result, 4)
 	End Method
 	

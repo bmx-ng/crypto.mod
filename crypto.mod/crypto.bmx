@@ -236,11 +236,13 @@ Type TCryptoHash
 	bbdoc: Initializes a state state with a key @key (that can be NULL), in order to eventually produce output.
 	End Rem
 	Method Create:TCryptoHash(context:String, key:TCryptoHashKey)
+		Free()
 		If key Then
 			statePtr = bmx_hydro_hash_init(context, key.key)
 		Else
 			statePtr = bmx_hydro_hash_init(context, Null)
 		End If
+		If Not statePtr Then RuntimeError "Unable to initialize hash state."
 		Return Self
 	End Method
 	
@@ -351,7 +353,8 @@ Type TCryptoSecretBox
 	optional and do not have to be unique.
 	End Rem
 	Function Encrypt:Int(c:Byte Ptr, cLen:Size_T, m:Byte Ptr, mLen:Size_T, msgId:ULong, context:String, key:TCryptoKey)
-		If cLen <> (mLen + CRYPTO_SECRETBOX_HEADERBYTES) Then
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
+		If cLen < CRYPTO_SECRETBOX_HEADERBYTES Or cLen - CRYPTO_SECRETBOX_HEADERBYTES <> mLen Then
 			Throw "'c' must be " + mLen + " + " + CRYPTO_SECRETBOX_HEADERBYTES + " bytes"
 		End If
 		Return bmx_hydro_secretbox_encrypt(c, m, mLen, msgId, context, key.key)
@@ -381,6 +384,7 @@ Type TCryptoSecretBox
 	optional and do not have to be unique.
 	End Rem
 	Function Encrypt:Int(c:Byte[], m:Byte[], msgId:ULong, context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
 		If c.length <> m.length + CRYPTO_SECRETBOX_HEADERBYTES Then
 			Throw "'c' must be " + m.length + " + " + CRYPTO_SECRETBOX_HEADERBYTES + " bytes"
 		End If
@@ -395,6 +399,8 @@ Type TCryptoSecretBox
 	If the authentication tag doesn't appear to be valid for these parameters, the function returns #False.
 	End Rem
 	Function Decrypt:Int(m:Byte Ptr, mLen:Size_T, c:Byte Ptr, cLen:Size_T, msgId:ULong, context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
+		If cLen < CRYPTO_SECRETBOX_HEADERBYTES Then Return False
 		If mLen <> (cLen - CRYPTO_SECRETBOX_HEADERBYTES) Then
 			Throw "'m' must be " + cLen + " - " + CRYPTO_SECRETBOX_HEADERBYTES + " bytes"
 		End If
@@ -409,6 +415,8 @@ Type TCryptoSecretBox
 	If the authentication tag doesn't appear to be valid for these parameters, the function returns #False.
 	End Rem
 	Function Decrypt:Int(m:Byte[], c:Byte[], msgId:ULong, context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
+		If c.length < CRYPTO_SECRETBOX_HEADERBYTES Then Return False
 		If m.length <> (c.length - CRYPTO_SECRETBOX_HEADERBYTES) Then
 			Throw "'m' must be " + c.length + " - " + CRYPTO_SECRETBOX_HEADERBYTES + " bytes"
 		End If
@@ -420,9 +428,11 @@ Type TCryptoSecretBox
 	about:  The probe is put into probe whose size is #CRYPTO_SECRETBOX_PROBEBYTES bytes.
 	End Rem
 	Function ProbeCreate(probe:Byte Ptr, probeLen:Size_T, c:Byte Ptr, cLen:Size_T, context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
 		If probeLen <> CRYPTO_SECRETBOX_PROBEBYTES Then
 			Throw "'probe' must be " + CRYPTO_SECRETBOX_PROBEBYTES + " bytes"
 		End If
+		If cLen < CRYPTO_SECRETBOX_HEADERBYTES Then IllegalArgumentError "Ciphertext is shorter than the secretbox header."
 		bmx_hydro_secretbox_probe_create(probe, c, cLen, context, key.key)
 	End Function
 
@@ -431,9 +441,11 @@ Type TCryptoSecretBox
 	about:  The probe is put into @probe whose size is #CRYPTO_SECRETBOX_PROBEBYTES bytes.
 	End Rem
 	Function ProbeCreate(probe:Byte[], c:Byte[], context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
 		If probe.length <> CRYPTO_SECRETBOX_PROBEBYTES Then
 			Throw "'probe' must be " + CRYPTO_SECRETBOX_PROBEBYTES + " bytes"
 		End If
+		If c.length < CRYPTO_SECRETBOX_HEADERBYTES Then IllegalArgumentError "Ciphertext is shorter than the secretbox header."
 		bmx_hydro_secretbox_probe_create(probe, c, Size_T(c.length), context, key.key)
 	End Function
 	
@@ -442,6 +454,7 @@ Type TCryptoSecretBox
 	about: It returns #True on success, and #False if the probe didn't pass verification.
 	End Rem
 	Function ProbeVerify:Int(probe:Byte Ptr, probeLen:Size_T, c:Byte Ptr, cLen:Size_T, context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
 		If probeLen <> CRYPTO_SECRETBOX_PROBEBYTES Then
 			Throw "'probe' must be " + CRYPTO_SECRETBOX_PROBEBYTES + " bytes"
 		End If
@@ -453,6 +466,7 @@ Type TCryptoSecretBox
 	about: It returns #True on success, and #False if the probe didn't pass verification.
 	End Rem
 	Function ProbeVerify:Int(probe:Byte[], c:Byte[], context:String, key:TCryptoKey)
+		_RequireCryptoKey(key, CRYPTO_SECRETBOX_KEYBYTES, "Secretbox key")
 		If probe.length <> CRYPTO_SECRETBOX_PROBEBYTES Then
 			Throw "'probe' must be " + CRYPTO_SECRETBOX_PROBEBYTES + " bytes"
 		End If
@@ -639,7 +653,9 @@ Type TCryptoSign
 	bbdoc: Initializes a state state using the @context.
 	End Rem
 	Method Create:TCryptoSign(context:String)
+		Free()
 		statePtr = bmx_hydro_sign_init(context)
+		If Not statePtr Then RuntimeError "Unable to initialize signature state."
 		Return Self
 	End Method
 	
@@ -783,7 +799,14 @@ Type TCryptoSessionKeyPair
 	Field rx:TCryptoKey
 	Field tx:TCryptoKey
 	
-	Method New(initKeys:Int = True)
+	Method New()
+		rx = New TCryptoKey
+		rx.key = New Byte[CRYPTO_KX_SESSIONKEYBYTES]
+		tx = New TCryptoKey
+		tx.key = New Byte[CRYPTO_KX_SESSIONKEYBYTES]
+	End Method
+
+	Method New(initKeys:Int)
 		If initKeys Then
 			rx = New TCryptoKey
 			rx.key = New Byte[CRYPTO_KX_SESSIONKEYBYTES]
@@ -1108,6 +1131,9 @@ Type TCryptoKeyExchange
 		If Not packet Then
 			packet = New TCryptoNPacket
 		End If
+		_RequireSessionKeyPair(sessionKeyPair)
+		_RequireExchangePublicKey(serverKeyPair)
+		If preSharedKey Then _RequireCryptoKey(preSharedKey, CRYPTO_KX_PSKBYTES, "Pre-shared key")
 		If preSharedKey Then
 			Return bmx_hydro_kx_n_1(sessionKeyPair.rx.key, sessionKeyPair.tx.key, packet.packet, preSharedKey.key, serverKeyPair.publicKey)
 		Else
@@ -1123,6 +1149,10 @@ Type TCryptoKeyExchange
 		If Not sessionKeyPair Then
 			sessionKeyPair = New TCryptoSessionKeyPair
 		End If
+		_RequireSessionKeyPair(sessionKeyPair)
+		_RequireExchangeKeyPair(keyPair)
+		If Not packet Then IllegalArgumentError "Key exchange requires a packet."
+		If preSharedKey Then _RequireCryptoKey(preSharedKey, CRYPTO_KX_PSKBYTES, "Pre-shared key")
 		If preSharedKey Then
 			Return bmx_hydro_kx_n_2(sessionKeyPair.rx.key, sessionKeyPair.tx.key, packet.packet, preSharedKey.key, keyPair.secretKey, keyPair.publicKey)
 		Else
@@ -1141,6 +1171,9 @@ Type TCryptoKeyExchange
 		If Not packet1 Then
 			packet1 = New TCryptoKK1Packet
 		End If
+		_RequireExchangeState(state)
+		_RequireExchangePublicKey(peerKeyPair)
+		_RequireExchangeKeyPair(keyPair)
 		Return bmx_hydro_kx_kk_1(state.statePtr, packet1.packet, peerKeyPair.publicKey, keyPair.secretKey, keyPair.publicKey)
 	End Function
 	
@@ -1155,6 +1188,10 @@ Type TCryptoKeyExchange
 		If Not packet2 Then
 			packet2 = New TCryptoKK2Packet
 		End If
+		_RequireSessionKeyPair(sessionKeyPair)
+		_RequireExchangePublicKey(peerKeyPair)
+		_RequireExchangeKeyPair(keyPair)
+		If Not packet1 Then IllegalArgumentError "Key exchange requires a packet."
 		Return bmx_hydro_kx_kk_2(sessionKeyPair.rx.key, sessionKeyPair.tx.key, packet2.packet, packet1.packet, peerKeyPair.publicKey, keyPair.secretKey, keyPair.publicKey)
 	End Function
 	
@@ -1166,6 +1203,10 @@ Type TCryptoKeyExchange
 		If Not sessionKeyPair Then
 			sessionKeyPair = New TCryptoSessionKeyPair
 		End If
+		_RequireSessionKeyPair(sessionKeyPair)
+		_RequireExchangeState(state)
+		_RequireExchangeKeyPair(keyPair)
+		If Not packet2 Then IllegalArgumentError "Key exchange requires a packet."
 		Return bmx_hydro_kx_kk_3(state.statePtr, sessionKeyPair.rx.key, sessionKeyPair.tx.key, packet2.packet, keyPair.secretKey, keyPair.publicKey)
 	End Function
 
@@ -1194,6 +1235,8 @@ Type TCryptoKeyExchange
 		If Not packet1 Then
 			packet1 = New TCryptoXX1Packet
 		End If
+		_RequireExchangeState(state)
+		If preSharedKey Then _RequireCryptoKey(preSharedKey, CRYPTO_KX_PSKBYTES, "Pre-shared key")
 		If preSharedKey Then
 			Return bmx_hydro_kx_xx_1(state.statePtr, packet1.packet, preSharedKey.key)
 		Else
@@ -1212,6 +1255,10 @@ Type TCryptoKeyExchange
 		If Not packet2 Then
 			packet2 = New TCryptoXX2Packet
 		End If
+		_RequireExchangeState(state)
+		_RequireExchangeKeyPair(keyPair)
+		If Not packet1 Then IllegalArgumentError "Key exchange requires a packet."
+		If preSharedKey Then _RequireCryptoKey(preSharedKey, CRYPTO_KX_PSKBYTES, "Pre-shared key")
 		If preSharedKey Then
 			Return bmx_hydro_kx_xx_2(state.statePtr, packet2.packet, packet1.packet, preSharedKey.key, keyPair.secretKey, keyPair.publicKey)
 		Else
@@ -1235,6 +1282,12 @@ Type TCryptoKeyExchange
 		If Not peerKeyPair Then
 			peerKeyPair = New TCryptoExchangeKeyPair
 		End If
+		_RequireSessionKeyPair(sessionKeyPair)
+		_RequireExchangeState(state)
+		_RequireExchangePublicKey(peerKeyPair)
+		_RequireExchangeKeyPair(keyPair)
+		If Not packet2 Then IllegalArgumentError "Key exchange requires a packet."
+		If preSharedKey Then _RequireCryptoKey(preSharedKey, CRYPTO_KX_PSKBYTES, "Pre-shared key")
 		If preSharedKey Then
 			Return bmx_hydro_kx_xx_3(state.statePtr, sessionKeyPair.rx.key, sessionKeyPair.tx.key, packet3.packet, peerKeyPair.publicKey, packet2.packet, preSharedKey.key, keyPair.secretKey, keyPair.publicKey)
 		Else
@@ -1253,6 +1306,11 @@ Type TCryptoKeyExchange
 		If Not peerKeyPair Then
 			peerKeyPair = New TCryptoExchangeKeyPair
 		End If
+		_RequireSessionKeyPair(sessionKeyPair)
+		_RequireExchangeState(state)
+		_RequireExchangePublicKey(peerKeyPair)
+		If Not packet3 Then IllegalArgumentError "Key exchange requires a packet."
+		If preSharedKey Then _RequireCryptoKey(preSharedKey, CRYPTO_KX_PSKBYTES, "Pre-shared key")
 		If preSharedKey Then
 			Return bmx_hydro_kx_xx_4(state.statePtr, sessionKeyPair.rx.key, sessionKeyPair.tx.key, peerKeyPair.publicKey, packet3.packet, preSharedKey.key)
 		Else
@@ -1471,3 +1529,34 @@ Type TCryptoPasswordHash
 	
 End Type
 
+Private
+
+Function _RequireCryptoKey(key:TCryptoKey, size:Int, label:String)
+    If Not key Then IllegalArgumentError label + " is required."
+    If key.key.length <> size Then IllegalArgumentError label + " must contain " + size + " bytes."
+End Function
+
+Function _RequireSessionKeyPair(pair:TCryptoSessionKeyPair)
+    If Not pair Then IllegalArgumentError "Session key pair is required."
+    _RequireCryptoKey(pair.rx, CRYPTO_KX_SESSIONKEYBYTES, "Receive key")
+    _RequireCryptoKey(pair.tx, CRYPTO_KX_SESSIONKEYBYTES, "Transmit key")
+End Function
+
+Function _RequireExchangeKeyPair(pair:TCryptoExchangeKeyPair)
+    _RequireExchangePublicKey(pair)
+    If pair.secretKey.length <> CRYPTO_KX_SECRETKEYBYTES Then
+        IllegalArgumentError "Unexpected exchange secret key size."
+    End If
+End Function
+
+Function _RequireExchangePublicKey(pair:TCryptoExchangeKeyPair)
+    If Not pair Then IllegalArgumentError "Exchange key pair is required."
+    If pair.publicKey.length <> CRYPTO_KX_PUBLICKEYBYTES Then
+        IllegalArgumentError "Unexpected exchange public key size."
+    End If
+End Function
+
+Function _RequireExchangeState(state:TCryptoExchangeState)
+    If Not state Then IllegalArgumentError "Exchange state is required."
+    If Not state.statePtr Then IllegalArgumentError "Exchange state has been freed."
+End Function

@@ -21,7 +21,7 @@
 #include "brl.mod/blitz.mod/blitz.h"
 
 int bmx_crypto_tea_register() {
-	return register_cipher(&xtea_desc);
+	return register_cipher(&tea_desc);
 }
 
 int bmx_crypto_tea_keysize(int keysize) {

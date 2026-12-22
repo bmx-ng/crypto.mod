@@ -32,7 +32,7 @@ Extern
 
 	Function bmx_digest_crc32_init:Byte Ptr()
 	Function bmx_digest_crc32_update(handle:Byte Ptr, buf:Byte Ptr, length:Int)
-	Function bmx_digest_crc32_finish(handle:Byte Ptr, out:Byte Ptr, size:Int)
+	Function bmx_digest_crc32_finish(handle:Byte Ptr, out:Byte[], size:Int)
 	Function bmx_digest_crc32_finish_int(handle:Byte Ptr, out:Int Var)
 
 End Extern

@@ -20,8 +20,12 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
+void bmx_digest_check_input(const void *data, int length);
+BBBYTE *bmx_digest_output(BBArray *out, int length);
+
 int bmx_digest_sha3_process(hash_state * state, char * buf, int length) {
-	return sha3_process(state, buf, length);
+	bmx_digest_check_input(buf, length);
+	return sha3_process(state, (const unsigned char *)buf, length);
 }
 
 hash_state * bmx_digest_sha3_512_init() {
@@ -31,7 +35,7 @@ hash_state * bmx_digest_sha3_512_init() {
 }
 
 int bmx_digest_sha3_512_done(hash_state * state, BBArray * out) {
-	BBBYTE * p = (BBBYTE*)BBARRAYDATA(out, 1);
+	BBBYTE * p = bmx_digest_output(out, 64);
 
 	int res = sha3_done(state, p);
 	sha3_512_init(state);
@@ -45,7 +49,7 @@ hash_state * bmx_digest_sha3_384_init() {
 }
 
 int bmx_digest_sha3_384_done(hash_state * state, BBArray * out) {
-	BBBYTE * p = (BBBYTE*)BBARRAYDATA(out, 1);
+	BBBYTE * p = bmx_digest_output(out, 48);
 
 	int res = sha3_done(state, p);
 	sha3_384_init(state);
@@ -59,7 +63,7 @@ hash_state * bmx_digest_sha3_256_init() {
 }
 
 int bmx_digest_sha3_256_done(hash_state * state, BBArray * out) {
-	BBBYTE * p = (BBBYTE*)BBARRAYDATA(out, 1);
+	BBBYTE * p = bmx_digest_output(out, 32);
 
 	int res = sha3_done(state, p);
 	sha3_256_init(state);
@@ -73,7 +77,7 @@ hash_state * bmx_digest_sha3_224_init() {
 }
 
 int bmx_digest_sha3_224_done(hash_state * state, BBArray * out) {
-	BBBYTE * p = (BBBYTE*)BBARRAYDATA(out, 1);
+	BBBYTE * p = bmx_digest_output(out, 28);
 
 	int res = sha3_done(state, p);
 	sha3_224_init(state);

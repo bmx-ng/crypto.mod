@@ -25,6 +25,9 @@
 #include "brl.mod/blitz.mod/hash/xxhash.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
+void bmx_digest_check_input(const void *data, int length);
+BBBYTE *bmx_digest_output(BBArray *out, int length);
+
 
 XXH3_state_t * bmx_digest_xxh3_init() {
     XXH3_state_t* state = XXH3_createState();
@@ -39,6 +42,7 @@ void bmx_digest_xxh3_free(XXH3_state_t * state) {
 }
 
 void bmx_digest_xxh3_update(XXH3_state_t * state, char * buf, int length) {
+	bmx_digest_check_input(buf, length);
     XXH3_64bits_update(state, buf, length);
 }
 
@@ -46,9 +50,11 @@ void bmx_digest_xxh3_update_string(XXH3_state_t * state, BBString * txt) {
     XXH3_64bits_update(state, txt->buf, txt->length * sizeof(BBChar));
 }
 
-void bmx_digest_xxh3_finish(XXH3_state_t * state, char * out, int size) {
+void bmx_digest_xxh3_finish(XXH3_state_t * state, BBArray * out, int size) {
+    if (size != 8) bbExThrowCString("XXH3 output requires eight bytes");
+    BBBYTE * bytes = bmx_digest_output(out, 8);
     XXH64_hash_t hash = XXH3_64bits_digest(state);
-    memcpy(out, &hash, size);
+    memcpy(bytes, &hash, 8);
     XXH3_64bits_reset(state); // reset state
 }
 

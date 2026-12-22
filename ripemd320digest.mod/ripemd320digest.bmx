@@ -58,7 +58,7 @@ Type TRipemd320 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 40, "Byte array must be at least 40 bytes."
+		If digest.length < 40 Then IllegalArgumentError "Digest output requires at least 40 bytes."
 		Return bmx_digest_rmd320_done(digestPtr, digest)
 	End Method
 

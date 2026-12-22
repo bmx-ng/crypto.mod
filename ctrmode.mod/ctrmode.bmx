@@ -62,6 +62,7 @@ Type TCTRCipherMode Extends TCipherMode
 	the counter against the @counterMode parameter. The default, zero, indicates that a full block length counter will be used.
 	End Rem
 	Method Start:Int(cipher:TCipher, iv:Byte Ptr, key:Byte Ptr, keylen:Int, numRounds:Int, counterMode:ECTRCounterMode)
+		If modePtr Then Done()
 		Local res:Int
 		modePtr = bmx_crypto_ctr_start(cipher.index, iv, key, keylen, numRounds, counterMode, res)
 		Return res
@@ -108,7 +109,10 @@ Type TCTRCipherMode Extends TCipherMode
 	bbdoc: Terminates the cipher stream.
 	End Rem
 	Method Done:Int()
-		Return bmx_crypto_ctr_done(modePtr)
+		If Not modePtr Then Return CRYPT_INVALID_ARG
+		Local res:Int = bmx_crypto_ctr_done(modePtr)
+		modePtr = Null
+		Return res
 	End Method
 
 End Type

@@ -50,10 +50,14 @@ Type TXTeaCipher Extends TBlockCipher
 	End Method
 
 	Method Setup:Int(key:String, rounds:Int = 0) Override
-		Local s:Byte Ptr = key.ToUTF8String()
-		Local ret:Int = xtea_setup(s, Int(strlen_(s)), rounds, keyPtr)
-		MemFree(s)
-		Return ret
+		If key.length > MAX_KEY_STRING_LENGTH Then Throw New TCipherKeyTooLongException
+		Local length:Size_T
+		Local s:Byte Ptr = key.ToUTF8String(length)
+		Try
+			Return xtea_setup(s, Int(length), rounds, keyPtr)
+		Finally
+			MemFree(s)
+		End Try
 	End Method
 
 	Method Setup:Int(key:Byte[], rounds:Int = 0) Override

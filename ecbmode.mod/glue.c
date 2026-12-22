@@ -20,10 +20,13 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
-symmetric_ECB * bmx_crypto_ecb_start(int cipher, const unsigned char *key, int keylen, int numRounds) {
+symmetric_ECB * bmx_crypto_ecb_start(int cipher, const unsigned char *key, int keylen, int numRounds, int * res) {
+	if (res == NULL) return NULL;
+	if (key == NULL) { *res = CRYPT_INVALID_ARG; return NULL; }
 	symmetric_ECB * ecb = malloc(sizeof(symmetric_ECB));
-	int res = ecb_start(cipher, key, keylen, numRounds, ecb);
-	if (res != CRYPT_OK) {
+	if (ecb == NULL) { *res = CRYPT_MEM; return NULL; }
+	*res = ecb_start(cipher, key, keylen, numRounds, ecb);
+	if (*res != CRYPT_OK) {
 		free(ecb);
 		ecb = NULL;
 	}
@@ -31,14 +34,17 @@ symmetric_ECB * bmx_crypto_ecb_start(int cipher, const unsigned char *key, int k
 }
 
 int bmx_crypto_ecb_encrypt(symmetric_ECB * ecb, const unsigned char * pt, unsigned char * ct, BBUINT length) {
+	if (ecb == NULL || pt == NULL || ct == NULL) return CRYPT_INVALID_ARG;
 	return ecb_encrypt(pt, ct, length, ecb);
 }
 
 int bmx_crypto_ecb_decrypt(symmetric_ECB * ecb, const unsigned char * ct, unsigned char * pt, BBUINT length) {
+	if (ecb == NULL || ct == NULL || pt == NULL) return CRYPT_INVALID_ARG;
 	return ecb_decrypt(ct, pt, length, ecb);
 }
 
 int bmx_crypto_ecb_done(symmetric_ECB * ecb) {
+	if (ecb == NULL) return CRYPT_INVALID_ARG;
 	int res = ecb_done(ecb);
 	free(ecb);
 	return res;

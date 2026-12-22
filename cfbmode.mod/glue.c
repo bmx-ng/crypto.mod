@@ -20,10 +20,13 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
-symmetric_CFB * bmx_crypto_cfb_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds) {
+symmetric_CFB * bmx_crypto_cfb_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds, int * res) {
+	if (res == NULL) return NULL;
+	if (IV == NULL || key == NULL) { *res = CRYPT_INVALID_ARG; return NULL; }
 	symmetric_CFB * cfb = malloc(sizeof(symmetric_CFB));
-	int res = cfb_start(cipher, IV, key, keylen, numRounds, cfb);
-	if (res != CRYPT_OK) {
+	if (cfb == NULL) { *res = CRYPT_MEM; return NULL; }
+	*res = cfb_start(cipher, IV, key, keylen, numRounds, cfb);
+	if (*res != CRYPT_OK) {
 		free(cfb);
 		cfb = NULL;
 	}
@@ -31,25 +34,31 @@ symmetric_CFB * bmx_crypto_cfb_start(int cipher, const unsigned char *IV, const 
 }
 
 int bmx_crypto_cfb_encrypt(symmetric_CFB * cfb, const unsigned char * pt, unsigned char * ct, BBUINT length) {
+	if (cfb == NULL || pt == NULL || ct == NULL) return CRYPT_INVALID_ARG;
 	return cfb_encrypt(pt, ct, length, cfb);
 }
 
 int bmx_crypto_cfb_decrypt(symmetric_CFB * cfb, const unsigned char * ct, unsigned char * pt, BBUINT length) {
+	if (cfb == NULL || ct == NULL || pt == NULL) return CRYPT_INVALID_ARG;
 	return cfb_decrypt(ct, pt, length, cfb);
 }
 
 int bmx_crypto_cfb_getiv(symmetric_CFB * cfb, unsigned char * IV, BBUINT * length) {
-	unsigned long len;
+	if (cfb == NULL || IV == NULL) return CRYPT_INVALID_ARG;
+	if (length == NULL) return CRYPT_INVALID_ARG;
+	unsigned long len = *length;
 	int res = cfb_getiv(IV, &len, cfb);
 	*length = len;
 	return res;
 }
 
 int bmx_crypto_cfb_setiv(symmetric_CFB * cfb, const unsigned char * IV, BBUINT length) {
+	if (cfb == NULL || IV == NULL) return CRYPT_INVALID_ARG;
 	return cfb_setiv(IV, length, cfb);
 }
 
 int bmx_crypto_cfb_done(symmetric_CFB * cfb) {
+	if (cfb == NULL) return CRYPT_INVALID_ARG;
 	int res = cfb_done(cfb);
 	free(cfb);
 	return res;

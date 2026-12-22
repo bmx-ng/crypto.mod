@@ -58,7 +58,7 @@ Type TWhirlpool Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 64, "Byte array must be at least 16 bytes."
+		If digest.length < 64 Then IllegalArgumentError "Digest output requires at least 64 bytes."
 		Return bmx_digest_whirlpool_done(digestPtr, digest)
 	End Method
 

@@ -46,6 +46,7 @@ Type TECBCipherMode Extends TCipherMode
 	returns: CRYPT_OK if the cipher initialized correctly, otherwise, returns an error code.
 	End Rem
 	Method Start:Int(cipher:TCipher, key:Byte Ptr, keylen:Int, numRounds:Int)
+		If modePtr Then Done()
 		Local res:Int
 		modePtr = bmx_crypto_ecb_start(cipher.index, key, keylen, numRounds, res)
 		Return res
@@ -73,7 +74,10 @@ Type TECBCipherMode Extends TCipherMode
 	bbdoc: Terminates the cipher stream.
 	End Rem
 	Method Done:Int()
-		Return bmx_crypto_ecb_done(modePtr)
+		If Not modePtr Then Return CRYPT_INVALID_ARG
+		Local res:Int = bmx_crypto_ecb_done(modePtr)
+		modePtr = Null
+		Return res
 	End Method
 
 End Type

@@ -20,10 +20,13 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
-symmetric_CBC * bmx_crypto_cbc_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds) {
+symmetric_CBC * bmx_crypto_cbc_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds, int * res) {
+	if (res == NULL) return NULL;
+	if (IV == NULL || key == NULL) { *res = CRYPT_INVALID_ARG; return NULL; }
 	symmetric_CBC * cbc = malloc(sizeof(symmetric_CBC));
-	int res = cbc_start(cipher, IV, key, keylen, numRounds, cbc);
-	if (res != CRYPT_OK) {
+	if (cbc == NULL) { *res = CRYPT_MEM; return NULL; }
+	*res = cbc_start(cipher, IV, key, keylen, numRounds, cbc);
+	if (*res != CRYPT_OK) {
 		free(cbc);
 		cbc = NULL;
 	}
@@ -31,25 +34,31 @@ symmetric_CBC * bmx_crypto_cbc_start(int cipher, const unsigned char *IV, const 
 }
 
 int bmx_crypto_cbc_encrypt(symmetric_CBC * cbc, const unsigned char * pt, unsigned char * ct, BBUINT length) {
+	if (cbc == NULL || pt == NULL || ct == NULL) return CRYPT_INVALID_ARG;
 	return cbc_encrypt(pt, ct, length, cbc);
 }
 
 int bmx_crypto_cbc_decrypt(symmetric_CBC * cbc, const unsigned char * ct, unsigned char * pt, BBUINT length) {
+	if (cbc == NULL || ct == NULL || pt == NULL) return CRYPT_INVALID_ARG;
 	return cbc_decrypt(ct, pt, length, cbc);
 }
 
 int bmx_crypto_cbc_getiv(symmetric_CBC * cbc, unsigned char * IV, BBUINT * length) {
-	unsigned long len;
+	if (cbc == NULL || IV == NULL) return CRYPT_INVALID_ARG;
+	if (length == NULL) return CRYPT_INVALID_ARG;
+	unsigned long len = *length;
 	int res = cbc_getiv(IV, &len, cbc);
 	*length = len;
 	return res;
 }
 
 int bmx_crypto_cbc_setiv(symmetric_CBC * cbc, const unsigned char * IV, BBUINT length) {
+	if (cbc == NULL || IV == NULL) return CRYPT_INVALID_ARG;
 	return cbc_setiv(IV, length, cbc);
 }
 
 int bmx_crypto_cbc_done(symmetric_CBC * cbc) {
+	if (cbc == NULL) return CRYPT_INVALID_ARG;
 	int res = cbc_done(cbc);
 	free(cbc);
 	return res;

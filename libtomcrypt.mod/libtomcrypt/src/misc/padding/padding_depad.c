@@ -27,6 +27,9 @@ int padding_depad(const unsigned char *data, unsigned long *length, unsigned lon
 
    type = mode & LTC_PAD_MASK;
 
+   /* Only zero padding can produce an empty padded buffer. */
+   if (padded_length == 0 && type != LTC_PAD_ZERO) return CRYPT_INVALID_PACKET;
+
    if (type < LTC_PAD_ONE_AND_ZERO) {
       pad = data[padded_length - 1];
 

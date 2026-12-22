@@ -42,6 +42,7 @@ Type TF8CipherMode Extends TCipherMode
 	about: It uses @saltKey as the IV encryption. The salt key can be shorter than the secret key, but not longer.
 	End Rem
 	Method Start:Int(cipher:TCipher, iv:Byte Ptr, key:Byte Ptr, keylen:Int, saltKey:Byte Ptr, saltkeylen:Int, numRounds:Int)
+		If modePtr Then Done()
 		Local res:Int
 		modePtr = bmx_crypto_f8_start(cipher.index, iv, key, keylen, saltKey, saltkeylen, numRounds, res)
 		Return res
@@ -91,7 +92,10 @@ Type TF8CipherMode Extends TCipherMode
 	bbdoc: Terminates the cipher stream.
 	End Rem
 	Method Done:Int()
-		Return bmx_crypto_f8_done(modePtr)
+		If Not modePtr Then Return CRYPT_INVALID_ARG
+		Local res:Int = bmx_crypto_f8_done(modePtr)
+		modePtr = Null
+		Return res
 	End Method
 
 End Type

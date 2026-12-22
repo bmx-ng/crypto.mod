@@ -20,6 +20,9 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
+void bmx_digest_check_input(const void *data, int length);
+BBBYTE *bmx_digest_output(BBArray *out, int length);
+
 hash_state * bmx_digest_rmd128_init() {
 	hash_state * state = malloc(sizeof(hash_state));
 	rmd128_init(state);
@@ -27,11 +30,12 @@ hash_state * bmx_digest_rmd128_init() {
 }
 
 int bmx_digest_rmd128_process(hash_state * state, char * buf, int length) {
-	return rmd128_process(state, buf, length);
+	bmx_digest_check_input(buf, length);
+	return rmd128_process(state, (const unsigned char *)buf, length);
 }
 
 int bmx_digest_rmd128_done(hash_state * state, BBArray * out) {
-	BBBYTE * p = (BBBYTE*)BBARRAYDATA(out, 1);
+	BBBYTE * p = bmx_digest_output(out, 16);
 
 	int res = rmd128_done(state, p);
 	rmd128_init(state);

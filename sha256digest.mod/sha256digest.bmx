@@ -57,7 +57,7 @@ Type TSHA256 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 32, "Byte array must be at least 32 bytes."
+		If digest.length < 32 Then IllegalArgumentError "Digest output requires at least 32 bytes."
 		Return bmx_digest_sha256_done(digestPtr, digest)
 	End Method
 

@@ -58,7 +58,7 @@ Type TSHA3_512 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 64, "Byte array must be at least 64 bytes."
+		If digest.length < 64 Then IllegalArgumentError "Digest output requires at least 64 bytes."
 		Return bmx_digest_sha3_512_done(digestPtr, digest)
 	End Method
 
@@ -89,7 +89,7 @@ Type TSHA3_384 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 48, "Byte array must be at least 48 bytes."
+		If digest.length < 48 Then IllegalArgumentError "Digest output requires at least 48 bytes."
 		Return bmx_digest_sha3_384_done(digestPtr, digest)
 	End Method
 
@@ -120,7 +120,7 @@ Type TSHA3_256 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 32, "Byte array must be at least 32 bytes."
+		If digest.length < 32 Then IllegalArgumentError "Digest output requires at least 32 bytes."
 		Return bmx_digest_sha3_256_done(digestPtr, digest)
 	End Method
 
@@ -151,7 +151,7 @@ Type TSHA3_224 Extends TMessageDigest
 	about: The hashing state is reset, ready to create a new digest.
 	End Rem
 	Method Finish:Int(digest:Byte[]) Override
-		Assert digest.length >= 28, "Byte array must be at least 28 bytes."
+		If digest.length < 28 Then IllegalArgumentError "Digest output requires at least 28 bytes."
 		Return bmx_digest_sha3_224_done(digestPtr, digest)
 	End Method
 

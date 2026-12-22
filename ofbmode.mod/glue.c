@@ -20,10 +20,13 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
-symmetric_OFB * bmx_crypto_ofb_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds) {
+symmetric_OFB * bmx_crypto_ofb_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds, int * res) {
+	if (res == NULL) return NULL;
+	if (IV == NULL || key == NULL) { *res = CRYPT_INVALID_ARG; return NULL; }
 	symmetric_OFB * ofb = malloc(sizeof(symmetric_OFB));
-	int res = ofb_start(cipher, IV, key, keylen, numRounds, ofb);
-	if (res != CRYPT_OK) {
+	if (ofb == NULL) { *res = CRYPT_MEM; return NULL; }
+	*res = ofb_start(cipher, IV, key, keylen, numRounds, ofb);
+	if (*res != CRYPT_OK) {
 		free(ofb);
 		ofb = NULL;
 	}
@@ -31,25 +34,31 @@ symmetric_OFB * bmx_crypto_ofb_start(int cipher, const unsigned char *IV, const 
 }
 
 int bmx_crypto_ofb_encrypt(symmetric_OFB * ofb, const unsigned char * pt, unsigned char * ct, BBUINT length) {
+	if (ofb == NULL || pt == NULL || ct == NULL) return CRYPT_INVALID_ARG;
 	return ofb_encrypt(pt, ct, length, ofb);
 }
 
 int bmx_crypto_ofb_decrypt(symmetric_OFB * ofb, const unsigned char * ct, unsigned char * pt, BBUINT length) {
+	if (ofb == NULL || ct == NULL || pt == NULL) return CRYPT_INVALID_ARG;
 	return ofb_decrypt(ct, pt, length, ofb);
 }
 
 int bmx_crypto_ofb_getiv(symmetric_OFB * ofb, unsigned char * IV, BBUINT * length) {
-	unsigned long len;
+	if (ofb == NULL || IV == NULL) return CRYPT_INVALID_ARG;
+	if (length == NULL) return CRYPT_INVALID_ARG;
+	unsigned long len = *length;
 	int res = ofb_getiv(IV, &len, ofb);
 	*length = len;
 	return res;
 }
 
 int bmx_crypto_ofb_setiv(symmetric_OFB * ofb, const unsigned char * IV, BBUINT length) {
+	if (ofb == NULL || IV == NULL) return CRYPT_INVALID_ARG;
 	return ofb_setiv(IV, length, ofb);
 }
 
 int bmx_crypto_ofb_done(symmetric_OFB * ofb) {
+	if (ofb == NULL) return CRYPT_INVALID_ARG;
 	int res = ofb_done(ofb);
 	free(ofb);
 	return res;

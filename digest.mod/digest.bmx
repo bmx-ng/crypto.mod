@@ -101,12 +101,17 @@ Type TMessageDigest
 	returns: A byte array representation of the digest.
 	End Rem
 	Method DigestBytes:Byte[](data:String)
-		Local buf:Byte Ptr = data.ToUTF8String()
-		Update(buf, Int(strlen_(buf)))
-		Local res:Byte[OutBytes()]
-		Finish(res)
-		MemFree(buf)
-		Return res
+		Local length:Size_T
+		Local buf:Byte Ptr = data.ToUTF8String(length)
+		Try
+			If length > 2147483647:Size_T Then IllegalArgumentError "Digest input exceeds the supported size."
+			Update(buf, Int(length))
+			Local res:Byte[OutBytes()]
+			Finish(res)
+			Return res
+		Finally
+			MemFree(buf)
+		End Try
 	End Method
 
 	Rem
@@ -114,12 +119,14 @@ Type TMessageDigest
 	returns: A bytes array representation of the digest.
 	End Rem
 	Method DigestBytes:Byte[](stream:TStream)
+		If Not stream Then IllegalArgumentError "Digest requires a stream."
 		Local buf:Byte[8192]
 		
 		Local bytesRead:Long
 		Repeat
 			bytesRead = stream.Read(buf, buf.length)
-			If bytesRead Then
+			If bytesRead < 0 Or bytesRead > buf.length Then Return Null
+			If bytesRead > 0 Then
 				Update(buf, Int(bytesRead))
 			End If
 		Until bytesRead <= 0

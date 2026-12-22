@@ -32,6 +32,9 @@ Private
 Global _cipher_factories:TCipherFactory
 Public
 
+' ToUTF8String reserves four bytes per UTF-16 code unit plus a terminator using Int arithmetic.
+Const MAX_KEY_STRING_LENGTH:Int = ($7FFFFFFF - 1) / 4
+
 Rem
 bbdoc: Gets a cipher of the specified @name.
 about: A #TNoSuchAlgorithmException is thrown if the requested cipher is not available.
@@ -122,6 +125,15 @@ Type TCipher
 	End Rem
 	Method Done() Abstract
 
+End Type
+
+Rem
+bbdoc: Thrown when a cipher key String is too long for UTF-8 conversion.
+End Rem
+Type TCipherKeyTooLongException Extends TIllegalArgumentException
+	Method New()
+		Super.New("Cipher key exceeds the supported size.")
+	End Method
 End Type
 
 Type TBlockCipher Extends TCipher

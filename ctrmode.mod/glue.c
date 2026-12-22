@@ -21,7 +21,10 @@
 #include "brl.mod/blitz.mod/blitz.h"
 
 symmetric_CTR * bmx_crypto_ctr_start(int cipher, const unsigned char *IV, const unsigned char *key, int keylen, int numRounds, int counterMode, int * res) {
+	if (res == NULL) return NULL;
+	if (IV == NULL || key == NULL) { *res = CRYPT_INVALID_ARG; return NULL; }
 	symmetric_CTR * ctr = malloc(sizeof(symmetric_CTR));
+	if (ctr == NULL) { *res = CRYPT_MEM; return NULL; }
 	*res = ctr_start(cipher, IV, key, keylen, numRounds, counterMode, ctr);
 	if (*res != CRYPT_OK) {
 		free(ctr);
@@ -31,25 +34,31 @@ symmetric_CTR * bmx_crypto_ctr_start(int cipher, const unsigned char *IV, const 
 }
 
 int bmx_crypto_ctr_encrypt(symmetric_CTR * ctr, const unsigned char * pt, unsigned char * ct, BBUINT length) {
+	if (ctr == NULL || pt == NULL || ct == NULL) return CRYPT_INVALID_ARG;
 	return ctr_encrypt(pt, ct, length, ctr);
 }
 
 int bmx_crypto_ctr_decrypt(symmetric_CTR * ctr, const unsigned char * ct, unsigned char * pt, BBUINT length) {
+	if (ctr == NULL || ct == NULL || pt == NULL) return CRYPT_INVALID_ARG;
 	return ctr_decrypt(ct, pt, length, ctr);
 }
 
 int bmx_crypto_ctr_getiv(symmetric_CTR * ctr, unsigned char * IV, BBUINT * length) {
-	unsigned long len;
+	if (ctr == NULL || IV == NULL) return CRYPT_INVALID_ARG;
+	if (length == NULL) return CRYPT_INVALID_ARG;
+	unsigned long len = *length;
 	int res = ctr_getiv(IV, &len, ctr);
 	*length = len;
 	return res;
 }
 
 int bmx_crypto_ctr_setiv(symmetric_CTR * ctr, const unsigned char * IV, BBUINT length) {
+	if (ctr == NULL || IV == NULL) return CRYPT_INVALID_ARG;
 	return ctr_setiv(IV, length, ctr);
 }
 
 int bmx_crypto_ctr_done(symmetric_CTR * ctr) {
+	if (ctr == NULL) return CRYPT_INVALID_ARG;
 	int res = ctr_done(ctr);
 	free(ctr);
 	return res;

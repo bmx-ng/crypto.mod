@@ -20,6 +20,9 @@
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
 
+void bmx_digest_check_input(const void *data, int length);
+BBBYTE *bmx_digest_output(BBArray *out, int length);
+
 crc32_state * bmx_digest_crc32_init() {
 	crc32_state * state = malloc(sizeof(crc32_state));
 	crc32_init(state);
@@ -27,18 +30,21 @@ crc32_state * bmx_digest_crc32_init() {
 }
 
 void bmx_digest_crc32_update(crc32_state * state, char * buf, int length) {
-	crc32_update(state, buf, length);
+	bmx_digest_check_input(buf, length);
+	crc32_update(state, (const unsigned char *)buf, length);
 }
 
-void bmx_digest_crc32_finish(crc32_state * state, void * out, int size) {
-	crc32_finish(state, out, size);
+void bmx_digest_crc32_finish(crc32_state * state, BBArray * out, int size) {
+	if (size != 4) bbExThrowCString("CRC32 output requires four bytes");
+	crc32_finish(state, bmx_digest_output(out, 4), 4);
 	crc32_init(state);
 }
 
 void bmx_digest_crc32_finish_int(crc32_state * state, int * out) {
-	int res = 0;
-	crc32_finish(state, &res, 4);
+	unsigned char bytes[4];
+	crc32_finish(state, bytes, 4);
 	crc32_init(state);
-	res = ((res << 8) & 0xff00ff00 ) | ((res >> 8) & 0xff00ff ); 
-	*out = (res << 16) | (res >> 16) & 0xFFFF;
+	BBUINT value = ((BBUINT)bytes[0] << 24) | ((BBUINT)bytes[1] << 16) |
+	               ((BBUINT)bytes[2] << 8) | (BBUINT)bytes[3];
+	memcpy(out, &value, sizeof(value));
 }

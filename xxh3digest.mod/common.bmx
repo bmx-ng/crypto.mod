@@ -38,7 +38,7 @@ Extern
 	Function bmx_digest_xxh3_free(handle:Byte Ptr)
 	Function bmx_digest_xxh3_reset(handle:Byte Ptr)
 	Function bmx_digest_xxh3_update(handle:Byte Ptr, buf:Byte Ptr, length:Int)
-	Function bmx_digest_xxh3_finish(handle:Byte Ptr, out:Byte Ptr, size:Int)
+	Function bmx_digest_xxh3_finish(handle:Byte Ptr, out:Byte[], size:Int)
 	Function bmx_digest_xxh3_finish_ulong(handle:Byte Ptr, out:ULong Var)
 	Function bmx_digest_xxh3_update_string(handle:Byte Ptr, txt:String)
 

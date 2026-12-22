@@ -49,6 +49,7 @@ Type TCBCCipherMode Extends TCipherMode
 	It is important that the IV be random for each unique message you want to encrypt.
 	End Rem
 	Method Start:Int(cipher:TCipher, iv:Byte Ptr, key:Byte Ptr, keylen:Int, numRounds:Int)
+		If modePtr Then Done()
 		Local res:Int
 		modePtr = bmx_crypto_cbc_start(cipher.index, iv, key, keylen, numRounds, res)
 		Return res
@@ -95,7 +96,10 @@ Type TCBCCipherMode Extends TCipherMode
 	bbdoc: Terminates the cipher stream.
 	End Rem
 	Method Done:Int()
-		Return bmx_crypto_cbc_done(modePtr)
+		If Not modePtr Then Return CRYPT_INVALID_ARG
+		Local res:Int = bmx_crypto_cbc_done(modePtr)
+		modePtr = Null
+		Return res
 	End Method
 
 End Type

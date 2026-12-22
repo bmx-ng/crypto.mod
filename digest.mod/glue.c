@@ -19,6 +19,20 @@
 */
 #include "tomcrypt.h"
 #include "brl.mod/blitz.mod/blitz.h"
+#include <limits.h>
+
+void bmx_digest_check_input(const void *data, int length) {
+	if (length < 0 || (length > 0 && data == NULL)) {
+		bbExThrowCString("Invalid digest input range");
+	}
+}
+
+BBBYTE *bmx_digest_output(BBArray *out, int length) {
+	if (out == NULL || out->dims != 1 || out->data_size != 1 || out->scales[0] < length) {
+		bbExThrowCString("Digest output array is too small");
+	}
+	return (BBBYTE *)BBARRAYDATA(out, 1);
+}
 
 void bmx_digest_free(void * handle) {
 	free(handle);
@@ -27,9 +41,10 @@ void bmx_digest_free(void * handle) {
 // ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 BBString * bmx_digest_bytes_to_hex(char * bytes, int length, int uppercase) {
-	char hex[2048];
-	unsigned long outlen = sizeof(hex);
-	base16_encode(bytes, length, hex, &outlen, uppercase);
-	
-	return bbStringFromBytes(hex, outlen);
+	if (length < 0 || length > INT_MAX / 2 ||
+		(size_t)length > (UINT_MAX - sizeof(BBString)) / (2u * sizeof(BBChar)) ||
+		(length > 0 && bytes == NULL)) {
+		bbExThrowCString("Invalid hex input range");
+	}
+	return bbStringFromBytesAsHex((const unsigned char *)bytes, length, uppercase);
 }

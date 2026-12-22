@@ -1,6 +1,7 @@
 /* LibTomCrypt, modular cryptographic library -- Tom St Denis */
 /* SPDX-License-Identifier: Unlicense */
 #include "tomcrypt_private.h"
+#include <limits.h>
 
 #ifdef LTC_PADDING
 
@@ -20,6 +21,7 @@ static int s_padding_padded_length(unsigned long *length, unsigned long mode)
 
    block_length = mode & 0xff;
    padding = mode & LTC_PAD_MASK;
+   if (block_length == 0) return CRYPT_INVALID_ARG;
    r = *length % block_length;
 
    switch (padding) {
@@ -61,6 +63,7 @@ static int s_padding_padded_length(unsigned long *length, unsigned long mode)
       pad = block_length;
    }
 
+   if (*length > ULONG_MAX - pad) return CRYPT_OVERFLOW;
    *length += pad;
 
    return CRYPT_OK;
@@ -133,7 +136,7 @@ int padding_pad(unsigned char *data, unsigned long length, unsigned long* padded
          }
          break;
       case LTC_PAD_ONE_AND_ZERO:
-         XMEMSET(&data[length + 1], 0, diff);
+         XMEMSET(&data[length + 1], 0, diff-1u);
          data[length] =  0x80;
          break;
       case LTC_PAD_ZERO:

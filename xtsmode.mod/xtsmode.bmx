@@ -45,6 +45,7 @@ Type TXTSCipherMode Extends TCipherMode
 	about: It requires two private keys (of equal length) to perform the encryption process.
 	End Rem
 	Method Start:Int(cipher:TCipher, key1:Byte Ptr, key2:Byte Ptr, keylen:Int, numRounds:Int)
+		If modePtr Then Done()
 		Local res:Int
 		modePtr = bmx_crypto_xts_start(cipher.index, key1, key2, keylen, numRounds, res)
 		Return res
@@ -76,7 +77,10 @@ Type TXTSCipherMode Extends TCipherMode
 	bbdoc: Terminates the cipher stream.
 	End Rem
 	Method Done:Int()
-		Return bmx_crypto_xts_done(modePtr)
+		If Not modePtr Then Return CRYPT_INVALID_ARG
+		Local res:Int = bmx_crypto_xts_done(modePtr)
+		modePtr = Null
+		Return res
 	End Method
 
 End Type

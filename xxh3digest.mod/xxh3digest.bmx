@@ -83,6 +83,7 @@ Type TXXH3Digest Extends TMessageDigest
 		Local bytesRead:Long
 		Repeat
 			bytesRead = stream.Read(buf, buf.length)
+			If bytesRead < 0 Or bytesRead > buf.length Then Return
 			If bytesRead > 0 Then
 				Update(buf, Int(bytesRead))
 			End If
@@ -98,7 +99,7 @@ Type TXXH3Digest Extends TMessageDigest
 	about: The state is reset, ready to create a new calculation.
 	End Rem
 	Method Finish:Int(result:Byte[]) Override
-		Assert result.length >= 8, "Byte array must be at least 8 bytes."
+		If result.length < 8 Then IllegalArgumentError "Digest output requires at least 8 bytes."
 		bmx_digest_xxh3_finish(digestPtr, result, 8)
 	End Method
 	

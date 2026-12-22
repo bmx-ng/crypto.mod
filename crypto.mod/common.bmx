@@ -43,10 +43,10 @@ Extern
 	Function bmx_hydro_hash_final:Int(handle:Byte Ptr, out:Byte Ptr, outLen:Size_T)
 	
 	Function bmx_hydro_secretbox_keygen(key:Byte Ptr)
-	Function bmx_hydro_secretbox_encrypt:Int(c:Byte Ptr, m:Byte Ptr, mLen:Size_T, msgId:ULong, context:String, key:Byte Ptr)
-	Function bmx_hydro_secretbox_decrypt:Int(m:Byte Ptr, c:Byte Ptr, cLen:Size_T, msgId:ULong, context:String, key:Byte Ptr)
-	Function bmx_hydro_secretbox_probe_create(probe:Byte Ptr, c:Byte Ptr, cLen:Size_T, context:String, key:Byte Ptr)
-	Function bmx_hydro_secretbox_probe_verify:Int(probe:Byte Ptr, c:Byte Ptr, cLen:Size_T, context:String, key:Byte Ptr)
+	Function bmx_hydro_secretbox_encrypt:Int(c:Byte Ptr, m:Byte Ptr, mLen:Size_T, msgId:ULong, context:String, key:Byte[])
+	Function bmx_hydro_secretbox_decrypt:Int(m:Byte Ptr, c:Byte Ptr, cLen:Size_T, msgId:ULong, context:String, key:Byte[])
+	Function bmx_hydro_secretbox_probe_create(probe:Byte Ptr, c:Byte Ptr, cLen:Size_T, context:String, key:Byte[])
+	Function bmx_hydro_secretbox_probe_verify:Int(probe:Byte Ptr, c:Byte Ptr, cLen:Size_T, context:String, key:Byte[])
 
 	Function bmx_hydro_pwhash_keygen(key:Byte Ptr)
 	Function bmx_hydro_pwhash_create:Int(stored:Byte Ptr, password:String, masterKey:Byte Ptr, opsLimit:ULong, memLimit:Size_T, threads:Int)
@@ -66,20 +66,20 @@ Extern
 	Function bmx_hydro_sign_final_verify:Int(state:Byte Ptr, csig:Byte Ptr, pk:Byte Ptr)
 
 	Function bmx_hydro_kx_keygen(secretKey:Byte Ptr, publicKey:Byte Ptr)
-	Function bmx_hydro_kx_n_1:Int(rx:Byte Ptr, tx:Byte Ptr, packet1:Byte Ptr, preSharedKey:Byte Ptr, publicKey:Byte Ptr)
-	Function bmx_hydro_kx_n_2:Int(rx:Byte Ptr, tx:Byte Ptr, packet1:Byte Ptr, preSharedKey:Byte Ptr, secretKey:Byte Ptr, publicKey:Byte Ptr)
+	Function bmx_hydro_kx_n_1:Int(rx:Byte[], tx:Byte[], packet1:Byte[], preSharedKey:Byte Ptr, publicKey:Byte[])
+	Function bmx_hydro_kx_n_2:Int(rx:Byte[], tx:Byte[], packet1:Byte[], preSharedKey:Byte Ptr, secretKey:Byte[], publicKey:Byte[])
 
 	Function bmx_hydro_kx_state_new:Byte Ptr()
 	Function bmx_hydro_kx_state_free(state:Byte Ptr)
 
-	Function bmx_hydro_kx_kk_1:Int(state:Byte Ptr, packet1:Byte Ptr, peerPublicKey:Byte Ptr, secretKey:Byte Ptr, publicKey:Byte Ptr)
-	Function bmx_hydro_kx_kk_2:Int(rx:Byte Ptr, tx:Byte Ptr, packet2:Byte Ptr, packet1:Byte Ptr, peerPublicKey:Byte Ptr, secretKey:Byte Ptr, publicKey:Byte Ptr)
-	Function bmx_hydro_kx_kk_3:Int(state:Byte Ptr, rx:Byte Ptr, tx:Byte Ptr, packet2:Byte Ptr, secretKey:Byte Ptr, publicKey:Byte Ptr)
+	Function bmx_hydro_kx_kk_1:Int(state:Byte Ptr, packet1:Byte[], peerPublicKey:Byte[], secretKey:Byte[], publicKey:Byte[])
+	Function bmx_hydro_kx_kk_2:Int(rx:Byte[], tx:Byte[], packet2:Byte[], packet1:Byte[], peerPublicKey:Byte[], secretKey:Byte[], publicKey:Byte[])
+	Function bmx_hydro_kx_kk_3:Int(state:Byte Ptr, rx:Byte[], tx:Byte[], packet2:Byte[], secretKey:Byte[], publicKey:Byte[])
 
-	Function bmx_hydro_kx_xx_1:Int(state:Byte Ptr, packet1:Byte Ptr, preSharedKey:Byte Ptr)
-	Function bmx_hydro_kx_xx_2:Int(state:Byte Ptr, packet2:Byte Ptr, packet1:Byte Ptr, preSharedKey:Byte Ptr, secretKey:Byte Ptr, publicKey:Byte Ptr)
-	Function bmx_hydro_kx_xx_3:Int(state:Byte Ptr, rx:Byte Ptr, tx:Byte Ptr, packet3:Byte Ptr, peerPublicKey:Byte Ptr, packet2:Byte Ptr, preSharedKey:Byte Ptr, secretKey:Byte Ptr, publicKey:Byte Ptr)
-	Function bmx_hydro_kx_xx_4:Int(state:Byte Ptr, rx:Byte Ptr, tx:Byte Ptr, peerPublicKey:Byte Ptr, packet3:Byte Ptr, preSharedKey:Byte Ptr)
+	Function bmx_hydro_kx_xx_1:Int(state:Byte Ptr, packet1:Byte[], preSharedKey:Byte Ptr)
+	Function bmx_hydro_kx_xx_2:Int(state:Byte Ptr, packet2:Byte[], packet1:Byte[], preSharedKey:Byte Ptr, secretKey:Byte[], publicKey:Byte[])
+	Function bmx_hydro_kx_xx_3:Int(state:Byte Ptr, rx:Byte[], tx:Byte[], packet3:Byte[], peerPublicKey:Byte[], packet2:Byte[], preSharedKey:Byte Ptr, secretKey:Byte[], publicKey:Byte[])
+	Function bmx_hydro_kx_xx_4:Int(state:Byte Ptr, rx:Byte[], tx:Byte[], peerPublicKey:Byte[], packet3:Byte[], preSharedKey:Byte Ptr)
 
 End Extern
 
@@ -111,11 +111,11 @@ Const CRYPTO_KX_SECRETKEYBYTES:Int = 32
 Const CRYPTO_KX_PSKBYTES:Int = 32
 Const CRYPTO_KX_SEEDBYTES:Int = 32
 
-Const CRYPTO_KX_N_PACKET1BYTES:Int = 32
+Const CRYPTO_KX_N_PACKET1BYTES:Int = 48
 
-Const CRYPTO_KX_KK_PACKET1BYTES:Int = 32
-Const CRYPTO_KX_KK_PACKET2BYTES:Int = 32
+Const CRYPTO_KX_KK_PACKET1BYTES:Int = 48
+Const CRYPTO_KX_KK_PACKET2BYTES:Int = 48
 
-Const CRYPTO_KX_XX_PACKET1BYTES:Int = 32
-Const CRYPTO_KX_XX_PACKET2BYTES:Int = 80
-Const CRYPTO_KX_XX_PACKET3BYTES:Int = 48
+Const CRYPTO_KX_XX_PACKET1BYTES:Int = 48
+Const CRYPTO_KX_XX_PACKET2BYTES:Int = 96
+Const CRYPTO_KX_XX_PACKET3BYTES:Int = 64
